@@ -1,5 +1,7 @@
 # 达人 / 网红初筛打分器 · 生成器 (KOL Scorer Builder)
 
+> 🌐 English: [README.en.md](README.en.md)
+
 把一套达人初筛打分器做成**品牌无关的壳**:引擎 / UI / YouTube 自动抓取是共用的,**目标国家和基准数据是每个品牌自己的**。填一份配置 → 生成一个双击即用的**离线单文件 HTML**。
 
 - 贴 YouTube 频道链接 → 自动预填 5 项(均播 / ER / 粉丝甜区 / 更新频率 / 评论质量)
@@ -10,8 +12,6 @@
 
 - **Python 3**(只用标准库,无需 pip install)
 - **自己的 YouTube Data API v3 key**(可选)——只有贴 YouTube 链接自动抓取才需要;不填也能用(纯手填)。去 Google Cloud Console 开 YouTube Data API v3 拿一个,**建议限制成只能调这个 API**。
-
-> ⚠️ 本仓库**不含任何 key**。key 在你本地构建时注入,只会出现在你自己生成的 HTML 里。
 
 ## 三步上手
 
