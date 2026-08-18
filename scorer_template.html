@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+<title>达人初筛打分器</title>
+<style>
+:root{
+  --bg:#f2efe8; --paper:#fbfaf6; --card:#ffffff; --ink:#1a1712; --muted:#6f695d;
+  --line:#e4dfd3; --line2:#d3ccbd; --accent:#b3341f; --accent-soft:#f6e2dc;
+  --good:#1e7a3c; --good-bg:#e6f1e4; --warn:#9a6b00; --warn-bg:#f5ebd4; --bad:#b3341f; --bad-bg:#f8e0d9;
+  --shadow:0 1px 2px rgba(20,16,10,.05),0 8px 24px -12px rgba(20,16,10,.12);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#17150f; --paper:#201d17; --card:#26221b; --ink:#ece7db; --muted:#a29b8b;
+  --line:#332e25; --line2:#443d31; --accent:#e88a75; --accent-soft:#3a231c;
+  --good:#7fc98f; --good-bg:#1e2c1c; --warn:#e0b45c; --warn-bg:#302713; --bad:#e88a75; --bad-bg:#38201a;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -14px rgba(0,0,0,.6);
+}}
+:root[data-theme="light"]{--bg:#f2efe8;--paper:#fbfaf6;--card:#ffffff;--ink:#1a1712;--muted:#6f695d;--line:#e4dfd3;--line2:#d3ccbd;--accent:#b3341f;--accent-soft:#f6e2dc;--good:#1e7a3c;--good-bg:#e6f1e4;--warn:#9a6b00;--warn-bg:#f5ebd4;--bad:#b3341f;--bad-bg:#f8e0d9;--shadow:0 1px 2px rgba(20,16,10,.05),0 8px 24px -12px rgba(20,16,10,.12);}
+:root[data-theme="dark"]{--bg:#17150f;--paper:#201d17;--card:#26221b;--ink:#ece7db;--muted:#a29b8b;--line:#332e25;--line2:#443d31;--accent:#e88a75;--accent-soft:#3a231c;--good:#7fc98f;--good-bg:#1e2c1c;--warn:#e0b45c;--warn-bg:#302713;--bad:#e88a75;--bad-bg:#38201a;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -14px rgba(0,0,0,.6);}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;}
+.num{font-variant-numeric:tabular-nums;}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 20px 72px;}
+.kick{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;}
+h1{font-size:24px;margin:6px 0 6px;letter-spacing:-.01em;}
+.lead{color:var(--muted);font-size:13px;max-width:70ch;}
+.lead b{color:var(--accent);}
+.grid{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start;margin-top:18px;}
+@media(max-width:860px){.grid{grid-template-columns:1fr;}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);}
+.pad{padding:18px 20px;}
+.sec-h{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 2px;}
+.sec-sub{font-size:12px;color:var(--muted);margin:0 0 12px;}
+.fetch{background:linear-gradient(180deg,var(--accent-soft),var(--card));border:1px solid var(--line2);border-radius:14px;padding:16px 18px;margin-bottom:16px;}
+.fetch .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;}
+.fetch .fld{display:flex;flex-direction:column;gap:5px;flex:1;min-width:180px;}
+.fetch label{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700;}
+.fetch input{font:inherit;font-size:14px;padding:9px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--paper);color:var(--ink);width:100%;}
+.fetch input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+.btn{border:0;background:var(--accent);color:#fff;font:inherit;font-size:14px;font-weight:700;padding:10px 18px;border-radius:9px;cursor:pointer;white-space:nowrap;}
+:root[data-theme="dark"] .btn{color:#17150f;}:root[data-theme="light"] .btn{color:#fff;}
+@media(prefers-color-scheme:dark){.btn{color:#17150f;}}
+.btn:disabled{opacity:.5;cursor:default;}
+.fstatus{margin-top:10px;font-size:12.5px;min-height:18px;}
+.fstatus.err{color:var(--bad);}.fstatus.ok{color:var(--good);}.fstatus.load{color:var(--warn);}
+.freport{margin-top:10px;font-size:12px;color:var(--muted);border-top:1px dashed var(--line2);padding-top:9px;display:none;}
+.freport b{color:var(--ink);}
+.freport .cmt{margin-top:6px;max-height:120px;overflow:auto;font-size:11px;line-height:1.5;}
+.freport .cmt div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.controls{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:3px;gap:2px;}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;padding:7px 13px;border-radius:7px;cursor:pointer;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff;}
+:root[data-theme="dark"] .seg button[aria-pressed="true"]{color:#17150f;}:root[data-theme="light"] .seg button[aria-pressed="true"]{color:#fff;}
+@media(prefers-color-scheme:dark){.seg button[aria-pressed="true"]{color:#17150f;}}
+input[type=number]{font:inherit;font-size:15px;width:120px;padding:8px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--paper);color:var(--ink);}
+input[type=number]:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+.tierchip{font-size:12.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:5px 11px;border-radius:8px;display:inline-block;}
+.bench{margin-top:16px;border-top:1px dashed var(--line2);padding-top:14px;}
+.bench-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;}
+.stat .v{font-size:17px;font-weight:700;}.stat .l{font-size:11px;color:var(--muted);margin-top:1px;}
+/* criteria rows */
+.crit{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);}
+.crit:last-child{border-bottom:0;}
+.crit .body{flex:1;min-width:0;}
+.crit .t{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.crit .wchip{font-size:10.5px;font-weight:800;color:var(--accent);background:var(--accent-soft);padding:1px 7px;border-radius:5px;}
+.crit .autotag{font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--bg);border:1px solid var(--line);padding:1px 6px;border-radius:5px;font-weight:700;}
+.crit .th{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4;}
+.crit .th b{color:var(--accent);}.crit .th .ok{color:var(--good);font-weight:700;}.crit .th .no{color:var(--bad);font-weight:700;}
+.tri{display:inline-flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden;flex:none;}
+.tri button{border:0;background:var(--paper);color:var(--muted);font:inherit;font-size:14px;font-weight:800;width:38px;height:34px;cursor:pointer;border-left:1px solid var(--line2);line-height:1;}
+.tri button:first-child{border-left:0;}
+.tri button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+.tri button.sel[data-v="0"]{background:var(--bad);color:#fff;}
+.tri button.sel[data-v="0.5"]{background:var(--warn);color:#fff;}
+.tri button.sel[data-v="1"]{background:var(--good);color:#fff;}
+.panel{position:sticky;top:16px;}
+.ring-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 20px 16px;}
+.ring{position:relative;width:150px;height:150px;}.ring svg{transform:rotate(-90deg);}
+.ring .score{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring .score .n{font-size:40px;font-weight:800;line-height:1;}.ring .score .d{font-size:12px;color:var(--muted);margin-top:2px;}
+.verdict{text-align:center;font-size:15px;font-weight:700;padding:10px 14px;border-radius:10px;margin:0 20px;}
+.verdict.go{background:var(--good-bg);color:var(--good);}.verdict.mid{background:var(--warn-bg);color:var(--warn);}.verdict.no{background:var(--bad-bg);color:var(--bad);}
+.note{font-size:11.5px;color:var(--muted);padding:14px 20px 4px;border-top:1px solid var(--line);margin-top:12px;}
+.note b{color:var(--ink);}
+.after{padding:4px 20px 18px;}.after .h{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:10px 0 6px;}
+.after ul{margin:0;padding-left:16px;font-size:12px;color:var(--muted);}.after li{margin:3px 0;}.after li b{color:var(--ink);}
+</style>
+
+<div class="wrap">
+<div class="kick" id="brandKick">达人初筛</div>
+<h1>达人初筛打分器 · 十分制加权</h1>
+<p class="lead">8 项加权、满分 10。<b>YouTube 贴链接自动预填 5 项</b>(均播/ER/甜区/更新/评论)。<b>IG / TikTok 等非 YT 达人</b>:手填 粉丝 / 均播 / ER 后,<b>粉丝甜区 / 播放 / ER 这 3 项自动算</b>,只剩 频道内容 / 受众 / 真人 / 更新频率 / 评论 <b>5 项手点</b>(✗0 / ½0.5 / ✓1)。阈值来自你的投放回测(没有则先用行业默认值),此分只判「建联及格」,不预测付费。</p>
+
+<div class="fetch">
+  <p class="sec-h" style="margin-bottom:8px">① 贴 YouTube 链接自动抓取（IG/TT 跳过，直接手填+手点）</p>
+  <div class="row">
+    <div class="fld"><label>YouTube 频道链接 / @handle</label><input id="chUrl" placeholder="https://www.youtube.com/@某频道"></div>
+    <button class="btn" id="fetchBtn">抓取并预填</button>
+  </div>
+  <div class="fstatus" id="fstatus"></div>
+  <div class="freport" id="freport"></div>
+</div>
+
+<div class="grid">
+  <div>
+    <div class="card pad">
+      <div class="controls">
+        <div class="field"><label>地区</label>
+          <div class="seg" id="regionSeg">
+            <button data-r="BR" aria-pressed="true">🇧🇷 巴西</button>
+            <button data-r="T1" aria-pressed="false">🌎 T1 (US/GB/AU/CA)</button>
+            <button data-r="OTHER" aria-pressed="false">🌐 其他</button>
+          </div></div>
+        <div class="field"><label>粉丝数</label><input type="number" id="fans" value="30000" min="0" step="1000"></div>
+        <div class="field"><label>档位</label><span class="tierchip" id="tierChip">1–5万</span></div>
+      </div>
+      <div class="bench">
+        <div class="sec-sub" id="benchHead"></div>
+        <div class="bench-row">
+          <div class="stat"><div class="v num" id="bPlay">–</div><div class="l">均播 及格/中位/优 (P25·中位·P75)</div></div>
+          <div class="stat"><div class="v num" id="bEr">–</div><div class="l">ER 及格线(本地区档)</div></div>
+          <div class="stat"><div class="v num" id="bFpr">–</div><div class="l">粉播比 中位(参考)</div></div>
+        </div>
+        <div style="margin-top:14px;border-top:1px dashed var(--line2);padding-top:12px">
+          <p class="sec-sub" style="margin-bottom:8px">② 手填均播 / ER（IG/TT 达人，或覆盖抓取值）</p>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
+            <div class="field"><label>均播 (次)</label><input type="number" id="inPlay" placeholder="例 2500" min="0"></div>
+            <div class="field"><label>互动率 ER (%)</label><input type="number" id="inEr" placeholder="例 3.0" min="0" step="0.1"></div>
+            <div class="field"><label>粉播比 (均播÷粉丝·自动)</label><div class="stat" style="padding:9px 12px;min-width:165px"><span class="num" id="fprCalc" style="font-size:15px;font-weight:700;color:var(--muted)">填均播后自动算</span></div></div>
+          </div>
+          <p class="sec-sub" style="margin-top:7px;margin-bottom:0">填了 粉丝/均播/ER → 自动算「粉丝甜区 / 播放 / ER」3 项;其余(频道内容/受众/真人/更新/评论)手点。也可在右侧直接手点覆盖。</p>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="pad" style="padding-bottom:6px"><p class="sec-h">③ 加权打分 · 8 项 · 满分 10</p>
+      <p class="sec-sub">每项点 <b>✗</b>(0) / <b>½</b>(0.5) / <b>✓</b>(1)，乘权重求和。前 3 项(频道内容/受众/真人)=6 分，权重最高。<b>≥6.5 建联，≥8 强建联，&lt;5 淘汰</b>。<b style="color:var(--bad)">一票否决：频道内容 ✗（与产品不相关）或 受众 ✗ → 直接淘汰，不看总分。</b></p></div>
+      <div id="crits"></div>
+    </div>
+  </div>
+  <div class="panel"><div class="card">
+    <div class="ring-wrap"><div class="ring">
+      <svg width="150" height="150" viewBox="0 0 150 150">
+        <circle cx="75" cy="75" r="66" fill="none" stroke="var(--line)" stroke-width="12"/>
+        <circle id="ringFg" cx="75" cy="75" r="66" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="414.7" stroke-dashoffset="414.7" style="transition:stroke-dashoffset .4s,stroke .3s"/>
+      </svg>
+      <div class="score"><div class="n num" id="scoreN">0</div><div class="d">/ 10 分</div></div>
+    </div></div>
+    <div class="verdict mid" id="verdict">开始点选</div>
+    <div class="note" id="note"></div>
+    <div class="after"><div class="h">分数只是入口 · 之后必做</div>
+      <ul>
+        <li><b>投后 7–14 天体检</b>：跑赢比≥1、激活≥25%、30天≥1付费 → 复投；<b>跑赢比&lt;0.7 不复投</b>。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card pad" style="margin-top:16px">
+    <p class="sec-h">报价关 · CPM 砍价/drop</p>
+    <p class="sec-sub">分数拉不开时用它再决定。CPM = 报价 ÷ 均播 × 1000</p>
+    <div style="display:flex;gap:12px;align-items:flex-end">
+      <div class="field"><label>报价 (US$)</label><input type="number" id="inPrice" placeholder="例 150" min="0"></div>
+      <div class="stat" style="flex:1"><div class="v num" id="cpmVal">–</div><div class="l">CPM ($/千次播放)</div></div>
+    </div>
+    <div class="verdict mid" id="cpmVerdict" style="margin:12px 0 0;display:none"></div>
+  </div></div>
+</div>
+</div>
+
+<script>
+const CONFIG = __CONFIG_JSON__;
+const BRAND = CONFIG.brand || '达人';
+(function(){const bk=document.getElementById('brandKick');if(bk)bk.textContent=BRAND+' · 达人初筛';try{document.title=BRAND+' · 达人初筛打分器';}catch(e){}})();
+const TIERS = CONFIG.tiers.map(t=>({k:t.k,label:t.label,lo:t.lo,hi:(t.hi==null?Infinity:t.hi)}));
+const BENCH = CONFIG.bench;
+const ER_FLOOR = CONFIG.erFloor;
+const RNAME = CONFIG.regions;
+// 8项加权(满分10)。auto: 抓取/手填可自动预填的项
+const CRIT = CONFIG.crit;
+const MAXS=10, GOLINE=CONFIG.goLine, STRONG=CONFIG.strong;
+let state={region:'BR',fans:30000,input:{play:null,er:null},
+  crit:{vert:null,aud:null,face:null,play:null,er:null,sweet:null,freq:null,cmt:null},
+  fetched:{freq:null,upDays:null,comment:null,titles:null}, price:null};
+
+const $=s=>document.querySelector(s);
+function tierOf(f){for(const t of TIERS)if(f>=t.lo&&f<t.hi)return t;return TIERS[3];}
+function curB(){return BENCH[state.region][tierOf(state.fans).k];}
+function fmt(n){return n>=1000?(n/1000).toFixed(n>=10000?0:1)+'K':Math.round(n);}
+function erFloor(){return ER_FLOOR[state.region][tierOf(state.fans).k];}
+// 自动预填某项的 ✗/½/✓（返回 0/0.5/1 或 null）
+function autoVal(k){const b=curB();
+  if(k==='play'){const p=state.input.play;if(p==null)return null;return p>=b.m?1:p>=b.f?0.5:0;}
+  if(k==='er'){const e=state.input.er;if(e==null)return null;const fl=erFloor();return e>=fl?1:e>=fl/2?0.5:0;}
+  if(k==='sweet'){return (state.fans>=10000&&state.fans<150000)?1:0.5;}
+  if(k==='freq'){const f=state.fetched.freq;if(f==null)return null;return f>=0.5?1:0;}
+  if(k==='cmt'){const c=state.fetched.comment;if(!c)return null;return c.ok?1:0;}
+  return null;}
+function renderBench(){const t=tierOf(state.fans),b=curB();
+  $('#tierChip').textContent=t.label;
+  $('#benchHead').innerHTML=RNAME[state.region]+' × '+t.label+' 档 · n='+(b.n||'—')+(b.small?' (小样本)':'')+(b.est?' (估计)':'');
+  $('#bPlay').innerHTML=fmt(b.f)+' <span style="font-size:11px;color:var(--muted)">/ '+fmt(b.m)+' / '+fmt(b.p75)+'</span>';
+  $('#bEr').innerHTML=erFloor()+'%';
+  $('#bFpr').innerHTML=b.fpr+'%';
+  const fc=$('#fprCalc'),p=state.input.play;
+  if(fc){
+    if(p==null||!state.fans){fc.innerHTML='填均播后自动算';fc.style.color='var(--muted)';}
+    else{const fpr=p/state.fans*100,hi=fpr>b.fpr*2.5;
+      fc.style.color=hi?'var(--bad)':'var(--ink)';
+      fc.innerHTML=fpr.toFixed(1)+'% <span style="font-size:11px;font-weight:400;color:var(--muted)">/ 档中位 '+b.fpr+'%</span>'+(hi?' 🚨疑注水/以小博大':'');}
+  }}
+function renderCrits(){
+  $('#crits').innerHTML=CRIT.map(c=>{
+    const v=state.crit[c.k];
+    const btns=[['✗','0'],['½','0.5'],['✓','1']].map(([lab,val])=>
+      `<button data-k="${c.k}" data-v="${val}" class="${String(v)===val?'sel':''}" aria-label="${lab}">${lab}</button>`).join('');
+    return `<div class="crit"><span class="body"><div class="t">${c.t}<span class="wchip">权重 ${c.w}</span><span class="autotag">${c.tag}</span></div><div class="th">${c.th}</div></span><span class="tri">${btns}</span></div>`;
+  }).join('');}
+function scoreVal(){let s=0;for(const c of CRIT){const v=state.crit[c.k];if(v!=null)s+=c.w*v;}return s;}
+function renderScore(){const score=scoreVal(),C=414.7,ring=$('#ringFg');
+  const shown=Math.round(score*10)/10;
+  $('#scoreN').textContent=shown%1?shown.toFixed(1):shown;
+  ring.style.strokeDashoffset=C*(1-score/MAXS);
+  ring.style.stroke=score>=GOLINE?'var(--good)':score>=5?'var(--warn)':'var(--bad)';
+  const v=$('#verdict'),done=CRIT.filter(c=>state.crit[c.k]!=null).length;
+  // ── 一票否决：画像=网赚/其他(频道内容✗) 或 受众不对(✗) → 直接淘汰,不看总分 ──
+  const vetoVert = state.crit.vert===0, vetoAud = state.crit.aud===0;
+  if(vetoVert||vetoAud){
+    v.className='verdict no';
+    v.textContent='✕ 一票否决 · 不建联';
+    $('#note').innerHTML='<b>'+(vetoVert?'频道内容与产品不相关':'受众不匹配')+'</b>，直接淘汰，总分不参考（当前 '+shown+' 分）。'
+      +(vetoVert?'频道内容不对口时,其他项再好也救不回来。':'受众不在目标市场,或低质流量占比过高。');
+    return;
+  }
+  if(score>=STRONG){v.className='verdict go';v.textContent='✓ 强建联 · 优先报价';}
+  else if(score>=GOLINE){v.className='verdict go';v.textContent='✓ 建联报价';}
+  else if(score>=5){v.className='verdict mid';v.textContent='◐ 谨慎 · 画像强才测';}
+  else{v.className='verdict no';v.textContent='✕ 不建联';}
+  const bWarn = state.crit.vert===0.5 && state.input.subs!=null && state.input.subs<150000;
+  $('#note').innerHTML=(done<8?('已评 '+done+'/8 项 · '):'')
+    +(score>=GOLINE?'达建联线。人工再核一眼频道内容/受众,别只因高分就上。':'未达建联线(&lt;6.5)。除非频道内容极对口,否则不建联。')
+    +(bWarn?'<br><b style="color:var(--warn)">⚠ 若判为 B·泛AI内容型：仅 15万+ 可投</b>，当前粉丝不足，小号泛AI实测零付费——除非它其实是 C·工具实操型。':'');}
+function renderCpm(){const play=state.input.play,price=state.price,cv=$('#cpmVal'),vd=$('#cpmVerdict');
+  if(price==null||!play){cv.textContent='–';vd.style.display='none';return;}
+  const cpm=price/play*1000; cv.textContent='$'+cpm.toFixed(0); vd.style.display='block';
+  if(cpm<=20){vd.className='verdict mid';vd.textContent='◐ $0–20 · CPA便宜但警惕假量';}
+  else if(cpm<=50){vd.className='verdict go';vd.textContent='✓ $20–50 甜区 · 直推';}
+  else if(cpm<=200){vd.className='verdict mid';vd.textContent='◐ $50–200 · 砍价压向 $20–50';}
+  else{vd.className='verdict no';vd.textContent='✕ >$200 红线 · drop';}}
+function applyAuto(){for(const c of CRIT){const a=autoVal(c.k);if(a!=null)state.crit[c.k]=a;}}
+function renderAll(){renderBench();renderCrits();renderScore();renderCpm();}
+
+// ---------- YouTube 自动抓取（仅预填可自动的项）----------
+const API='https://www.googleapis.com/youtube/v3/';
+async function yt(ep,params){const u=API+ep+'?'+new URLSearchParams(params).toString();const r=await fetch(u);const d=await r.json();if(d.error)throw new Error(d.error.message||'API错误');return d;}
+function resolveCh(url){let m=url.match(/\/channel\/(UC[\w-]+)/);if(m)return{id:m[1]};m=url.match(/@([\w.\-]+)/);if(m)return{handle:m[1]};return{handle:url.replace(/^@/,'').trim()};}
+function regionFromCountry(c){if(!c)return null;return (CONFIG.regionMap&&CONFIG.regionMap[c])||CONFIG.defaultRegion||null;}
+const INTENT=['how ','how much','where','price','cost','link','sign up','free','tutorial','try','download','怎么','多少','链接','哪里','试','价格','como','cómo','dónde','precio','cuánto','funciona','gratis','quanto','preço'];
+function wordCount(t){return (t.match(/[A-Za-zÀ-ɏЀ-ӿ一-鿿]/g)||[]).length;}
+function commentJudge(pool){if(!pool.length)return null;const n=pool.length;
+  const low=pool.filter(c=>wordCount(c.text)<3).length/n;
+  const intent=pool.filter(c=>/\?|？/.test(c.text)||INTENT.some(k=>c.text.toLowerCase().includes(k))).length/n;
+  const zero=pool.filter(c=>c.likes===0).length/n;
+  const spam=pool.filter(c=>/http|t\.me\/|whatsapp/i.test(c.text)).length/n;
+  const bought=intent<0.15&&low<0.25&&zero>0.85;
+  const ok=low<0.4&&intent>=0.15&&spam<0.2&&!bought;
+  const label=(ok?'✓ 有真实讨论':'✗ '+(bought?'疑买量(泛好评·全0赞)':'缺真实意图/刷屏'))+` · 意图${(intent*100).toFixed(0)}%·0赞${(zero*100).toFixed(0)}%`;
+  return {ok,bought,label,n,top:pool.slice().sort((a,b)=>b.likes-a.likes).slice(0,10)};}
+async function doFetch(){
+  const url=$('#chUrl').value.trim(),key=CONFIG.apiKey;
+  const st=$('#fstatus'),rep=$('#freport');
+  if(!url){st.className='fstatus err';st.textContent='请填频道链接（IG/TT 达人跳过此步，直接手填+手点）';return;}
+  $('#fetchBtn').disabled=true;st.className='fstatus load';st.textContent='抓取中…';rep.style.display='none';
+  try{
+    const rc=resolveCh(url);
+    const chP=Object.assign({part:'snippet,statistics,contentDetails',key},rc.id?{id:rc.id}:{forHandle:rc.handle});
+    const cd=await yt('channels',chP);
+    if(!cd.items||!cd.items.length)throw new Error('找不到频道');
+    const ch=cd.items[0],subs=+ch.statistics.subscriberCount,uploads=ch.contentDetails.relatedPlaylists.uploads;
+    const country=ch.snippet.country;
+    const pl=await yt('playlistItems',{part:'contentDetails',playlistId:uploads,maxResults:15,key});
+    const ids=pl.items.map(i=>i.contentDetails.videoId);
+    const vd=await yt('videos',{part:'statistics,snippet',id:ids.join(','),key});
+    let vids=vd.items.map(it=>({views:+(it.statistics.viewCount||0),likes:+(it.statistics.likeCount||0),pub:new Date(it.snippet.publishedAt),id:it.id,title:it.snippet.title||''}));
+    vids.sort((a,b)=>b.pub-a.pub);
+    const views=vids.map(v=>v.views);
+    const avg=Math.round(views.reduce((a,b)=>a+b,0)/views.length);
+    const _tv=vids.reduce((a,v)=>a+v.views,0),_tl=vids.reduce((a,v)=>a+v.likes,0);const er=_tv?_tl/_tv*100:0;
+    const upDays=Math.round((Date.now()-vids[0].pub)/86400000);
+    const spanW=(vids[0].pub-vids[vids.length-1].pub)/604800000; const freq=spanW>0?+((vids.length-1)/spanW).toFixed(1):null;
+    let pool=[];for(const v of vids.slice(0,4)){try{const cm=await yt('commentThreads',{part:'snippet',videoId:v.id,order:'relevance',maxResults:15,textFormat:'plainText',key});for(const it of (cm.items||[])){const c=it.snippet.topLevelComment.snippet;pool.push({text:c.textDisplay||'',likes:+c.likeCount||0});}}catch(e){}}
+    const cj=commentJudge(pool);
+    const reg=regionFromCountry(country);
+    if(reg){state.region=reg;document.querySelectorAll('#regionSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===reg));}
+    state.fans=subs;$('#fans').value=subs;
+    state.input.play=avg;state.input.er=+er.toFixed(2);$('#inPlay').value=avg;$('#inEr').value=er.toFixed(2);
+    state.fetched.freq=freq;state.fetched.upDays=upDays;state.fetched.comment=cj;state.fetched.titles=vids.slice(0,6).map(v=>v.title);
+    state.crit={vert:null,aud:null,face:null,play:null,er:null,sweet:null,freq:null,cmt:null}; // 清空上一位达人的所有打分(含手点的真人/受众/频道内容)
+    applyAuto();  // 再预填本号 均播/ER/甜区/更新/评论 五项
+    renderAll();
+    st.className='fstatus ok';st.textContent='✓ '+ch.snippet.title+' 已预填 5 项'+(reg?'（地区自动=' +RNAME[reg]+'）':'（地区未知,请手选）')+' · 频道内容/受众/真人 请手点';
+    rep.style.display='block';
+    rep.innerHTML=`<b>${subs.toLocaleString()}</b> 粉丝 · 均播 <b>${avg.toLocaleString()}</b> · ER(赞/播放) <b>${er.toFixed(2)}%</b> · 更新 <b>${freq??'-'}</b>条/周(${upDays}天前)`
+      +`<div style="margin-top:8px;border-top:1px dashed var(--line2);padding-top:7px"><b>频道日常内容 →判「频道内容垂直度」(判定规则见右侧该项说明)</b><div class="cmt">${state.fetched.titles.map(t=>`<div>· ${t.replace(/</g,'&lt;').slice(0,72)}</div>`).join('')}</div></div>`
+      +(cj?`<div style="margin-top:6px">评论(${cj.n}条)参考：${cj.label}${cj.bought?' 🚨疑买量':''}<div class="cmt">${cj.top.map(c=>`<div>[${c.likes}👍] ${c.text.replace(/</g,'&lt;').slice(0,90)}</div>`).join('')}</div></div>`:'');
+  }catch(e){st.className='fstatus err';st.textContent='抓取失败：'+e.message+'（本地文件可用；claude.ai在线版无法抓取，需本地HTML）';}
+  finally{$('#fetchBtn').disabled=false;}
+}
+$('#fetchBtn').addEventListener('click',doFetch);
+$('#chUrl').addEventListener('keydown',e=>{if(e.key==='Enter')doFetch();});
+$('#regionSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.region=b.dataset.r;document.querySelectorAll('#regionSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));state.crit.play=autoVal('play')??state.crit.play;state.crit.er=autoVal('er')??state.crit.er;state.crit.sweet=autoVal('sweet');renderAll();});
+$('#fans').addEventListener('input',e=>{state.fans=+e.target.value||0;state.crit.sweet=autoVal('sweet');state.crit.play=autoVal('play')??state.crit.play;renderAll();});
+$('#inPlay').addEventListener('input',e=>{state.input.play=e.target.value===''?null:+e.target.value;const a=autoVal('play');if(a!=null)state.crit.play=a;renderAll();});
+$('#inEr').addEventListener('input',e=>{state.input.er=e.target.value===''?null:+e.target.value;const a=autoVal('er');if(a!=null)state.crit.er=a;renderAll();});
+$('#inPrice').addEventListener('input',e=>{state.price=e.target.value===''?null:+e.target.value;renderCpm();});
+$('#crits').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k,v=+b.dataset.v;state.crit[k]=(state.crit[k]===v?null:v);renderCrits();renderScore();});
+state.crit.sweet=autoVal('sweet');
+renderAll();
+</script>
+
+</body>
+</html>

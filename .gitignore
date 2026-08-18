@@ -1,0 +1,8 @@
+# 生成的品牌打分器(壳产物,不入库)
+*达人打分器.html
+out.html
+*-scorer.html
+# python / 系统
+__pycache__/
+*.pyc
+.DS_Store
