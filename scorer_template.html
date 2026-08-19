@@ -243,10 +243,8 @@ function renderScore(){const score=scoreVal(),C=414.7,ring=$('#ringFg');
   else if(score>=GOLINE){v.className='verdict go';v.textContent='✓ 建联报价';}
   else if(score>=5){v.className='verdict mid';v.textContent='◐ 谨慎 · 画像强才测';}
   else{v.className='verdict no';v.textContent='✕ 不建联';}
-  const bWarn = state.crit.vert===0.5 && state.input.subs!=null && state.input.subs<150000;
   $('#note').innerHTML=(done<8?('已评 '+done+'/8 项 · '):'')
-    +(score>=GOLINE?'达建联线。人工再核一眼频道内容/受众,别只因高分就上。':'未达建联线(&lt;6.5)。除非频道内容极对口,否则不建联。')
-    +(bWarn?'<br><b style="color:var(--warn)">⚠ 若判为 B·泛AI内容型：仅 15万+ 可投</b>，当前粉丝不足，小号泛AI实测零付费——除非它其实是 C·工具实操型。':'');}
+    +(score>=GOLINE?'达建联线。人工再核一眼频道内容/受众,别只因高分就上。':'未达建联线(&lt;6.5)。除非频道内容极对口,否则不建联。');}
 function renderCpm(){const play=state.input.play,price=state.price,cv=$('#cpmVal'),vd=$('#cpmVerdict');
   if(price==null||!play){cv.textContent='–';vd.style.display='none';return;}
   const cpm=price/play*1000; cv.textContent='$'+cpm.toFixed(0); vd.style.display='block';
