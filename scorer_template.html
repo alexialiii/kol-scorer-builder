@@ -230,7 +230,7 @@ function renderScore(){const score=scoreVal(),C=414.7,ring=$('#ringFg');
   ring.style.strokeDashoffset=C*(1-score/MAXS);
   ring.style.stroke=score>=GOLINE?'var(--good)':score>=5?'var(--warn)':'var(--bad)';
   const v=$('#verdict'),done=CRIT.filter(c=>state.crit[c.k]!=null).length;
-  // ── 一票否决：画像=网赚/其他(频道内容✗) 或 受众不对(✗) → 直接淘汰,不看总分 ──
+  // ── 一票否决：频道内容✗ 或 受众✗ → 直接淘汰,不看总分 ──
   const vetoVert = state.crit.vert===0, vetoAud = state.crit.aud===0;
   if(vetoVert||vetoAud){
     v.className='verdict no';
